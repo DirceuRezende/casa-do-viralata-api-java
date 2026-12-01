@@ -27,12 +27,12 @@ class ArchitectureTest {
             .that().resideInAPackage("..domain..")
             .should().dependOnClassesThat()
             .resideInAnyPackage("org.springframework..", "jakarta..", "tools.jackson..", "com.fasterxml.jackson..", "org.hibernate..", "org.apache.kafka..",
-                    "io.micrometer..", "io.opentelemetry..");
+                    "io.micrometer..", "io.opentelemetry..", "software.amazon.awssdk..");
 
     @ArchTest
     static final ArchRule applicationIsFrameworkFree = noClasses()
             .that().resideInAPackage("..application..")
             .should().dependOnClassesThat()
             .resideInAnyPackage("org.springframework..", "jakarta..", "tools.jackson..", "com.fasterxml.jackson..", "org.hibernate..", "org.apache.kafka..",
-                    "io.micrometer..", "io.opentelemetry..");
+                    "io.micrometer..", "io.opentelemetry..", "software.amazon.awssdk..");
 }

@@ -22,9 +22,22 @@
         <java.version>25</java.version>
         <archunit.version>1.4.1</archunit.version>
         <springdoc.version>3.1.0</springdoc.version>
+        <aws-sdk.version>2.31.50</aws-sdk.version>
         <!-- Fora do BOM do Boot: a linha 2.N-alpha precisa casar com o opentelemetry.version do Boot (2.28 ↔ 1.62) -->
         <opentelemetry-instrumentation.version>2.28.0-alpha</opentelemetry-instrumentation.version>
     </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>software.amazon.awssdk</groupId>
+                <artifactId>bom</artifactId>
+                <version>${aws-sdk.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
 
     <dependencies>
         <!-- Adapter de entrada: HTTP -->
@@ -89,6 +102,12 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-oauth2-resource-server</artifactId>
+        </dependency>
+
+        <!-- Storage S3 compatível (MinIO em dev / Cloudflare R2 em prod) -->
+        <dependency>
+            <groupId>software.amazon.awssdk</groupId>
+            <artifactId>s3</artifactId>
         </dependency>
 
         <!-- Null-safety (já vem transitivo do Spring 7, explícito porque o domínio usa) -->

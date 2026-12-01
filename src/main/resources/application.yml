@@ -1,6 +1,16 @@
 app:
   security:
     jwt-secret: ${JWT_SECRET}   # sem default: obrigatório fora do profile dev (mín. 32 bytes)
+  storage:
+    endpoint: ${S3_ENDPOINT:http://localhost:9000}
+    region: ${S3_REGION:us-east-1}            # Em Cloudflare R2, usar "auto"
+    bucket: ${S3_BUCKET:casa-do-viralata}
+    access-key: ${S3_ACCESS_KEY:minioadmin}
+    secret-key: ${S3_SECRET_KEY:minioadmin}
+    public-base-url: ${S3_PUBLIC_BASE_URL:http://localhost:9000/casa-do-viralata}
+    path-style-access: ${S3_PATH_STYLE_ACCESS:true}
+    presign-ttl: 10m
+    max-file-size-bytes: 5242880              # 5 MB
 
 spring:
   autoconfigure:
