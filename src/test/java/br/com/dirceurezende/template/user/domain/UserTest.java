@@ -2,10 +2,12 @@ package br.com.dirceurezende.template.user.domain;
 
 import org.junit.jupiter.api.Test;
 
+import java.time.Duration;
 import java.time.Instant;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 
 class UserTest {
 
@@ -28,6 +30,23 @@ class UserTest {
     void rejectsInvalidEmail() {
         assertThatThrownBy(() -> new Email("not-an-email"))
                 .isInstanceOf(DomainValidationException.class);
+    }
+
+    @Test
+    void rejectsOversizedAndRepeatedDotEmailsInLinearTime() {
+        String oversized = "a@" + "x".repeat(320) + ".com";
+        assertThatThrownBy(() -> new Email(oversized))
+                .isInstanceOf(DomainValidationException.class);
+
+        String pathological = "a@" + ".".repeat(50_000) + "@";
+        assertTimeoutPreemptively(Duration.ofMillis(200), () ->
+                assertThatThrownBy(() -> new Email(pathological))
+                        .isInstanceOf(DomainValidationException.class));
+
+        String withinLimitDots = "a@" + ".".repeat(200) + "@";
+        assertTimeoutPreemptively(Duration.ofMillis(200), () ->
+                assertThatThrownBy(() -> new Email(withinLimitDots))
+                        .isInstanceOf(DomainValidationException.class));
     }
 
     @Test

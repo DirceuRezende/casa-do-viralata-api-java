@@ -108,6 +108,14 @@ class AnimalUseCasesTest {
                 .isInstanceOf(AnimalValidationException.class);
     }
 
+    @Test
+    void createRejectsRelativeImageTraversalUrls() {
+        var cmd = sampleCreateCommand("Pipoca", List.of(
+                new AnimalPhotoInput(null, "/images/../secret.jpg", "Foto inválida")));
+        assertThatThrownBy(() -> createUseCase.create(cmd))
+                .isInstanceOf(AnimalValidationException.class);
+    }
+
     private static CreateAnimalCommand sampleCreateCommand(String name, List<AnimalPhotoInput> photos) {
         return new CreateAnimalCommand(
                 name,

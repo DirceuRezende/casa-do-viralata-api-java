@@ -5,6 +5,7 @@ import br.com.dirceurezende.template.animal.application.port.in.ListFeaturedAnim
 import br.com.dirceurezende.template.animal.application.port.in.ListPublicAnimalsUseCase;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Size;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -42,7 +43,7 @@ class AnimalController {
             @RequestParam(required = false) Boolean dewormed,
             @RequestParam(required = false) Boolean goodWithKids,
             @RequestParam(required = false) Boolean goodWithPets,
-            @RequestParam(required = false) String q,
+            @RequestParam(required = false) @Size(max = 120) String q,
             @RequestParam(defaultValue = "0") @Min(0) int page,
             @RequestParam(defaultValue = "12") @Min(1) @Max(50) int pageSize) {
         var filter = AnimalFilterParser.parse(

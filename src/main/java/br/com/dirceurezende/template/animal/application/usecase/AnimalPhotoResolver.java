@@ -36,6 +36,8 @@ final class AnimalPhotoResolver {
     }
 
     private static boolean isAllowedExternalOrSeedUrl(String url) {
-        return url.startsWith("/images/") || url.startsWith("https://") || url.startsWith("http://");
+        return (url.startsWith("/images/") && !url.contains(".."))
+                || url.startsWith("https://")
+                || url.startsWith("http://");
     }
 }

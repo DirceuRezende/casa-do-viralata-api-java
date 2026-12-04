@@ -11,7 +11,7 @@ import org.springframework.context.annotation.Configuration;
 @Configuration(proxyBeanMethods = false)
 @OpenAPIDefinition(
         info = @Info(title = "user-template API", version = "v1",
-                description = "Template hexagonal: usuários, autenticação JWT e mensageria com Kafka."),
+                description = "Template hexagonal: usuários e autenticação JWT."),
         security = @SecurityRequirement(name = OpenApiConfig.BEARER))
 @SecurityScheme(name = OpenApiConfig.BEARER, type = SecuritySchemeType.HTTP, scheme = "bearer", bearerFormat = "JWT")
 class OpenApiConfig {

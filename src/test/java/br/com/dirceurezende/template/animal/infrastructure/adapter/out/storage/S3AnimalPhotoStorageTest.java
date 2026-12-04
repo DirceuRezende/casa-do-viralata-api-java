@@ -53,8 +53,18 @@ class S3AnimalPhotoStorageTest {
             assertThat(upload.objectKey()).matches("^animals/[a-f0-9-]{36}\\.webp$");
             assertThat(upload.uploadUrl()).startsWith("http://localhost:9000/casa-do-viralata/animals/");
             assertThat(upload.uploadUrl()).contains("X-Amz-Signature=");
+            assertThat(upload.uploadUrl()).contains("content-length");
             assertThat(upload.publicUrl()).isEqualTo("http://localhost:9000/casa-do-viralata/" + upload.objectKey());
             assertThat(upload.expiresInSeconds()).isEqualTo(600);
+
+            assertThat(props.toString())
+                    .doesNotContain(props.accessKey())
+                    .doesNotContain(props.secretKey());
+
+            assertThatThrownBy(() -> storage.createPresignedUpload("image/webp", 0L))
+                    .isInstanceOf(AnimalValidationException.class);
+            assertThatThrownBy(() -> storage.createPresignedUpload("image/webp", props.maxFileSizeBytes() + 1))
+                    .isInstanceOf(AnimalValidationException.class);
 
             assertThatThrownBy(() -> storage.validateObjectKey("../secret.txt"))
                     .isInstanceOf(AnimalValidationException.class);

@@ -1,7 +1,6 @@
 package br.com.dirceurezende.template.user.application.usecase;
 
 import br.com.dirceurezende.template.user.application.port.in.UpdateUserCommand;
-import br.com.dirceurezende.template.user.application.port.out.RefreshToken;
 import br.com.dirceurezende.template.user.domain.DomainValidationException;
 import br.com.dirceurezende.template.user.domain.Email;
 import br.com.dirceurezende.template.user.domain.PasswordHash;
@@ -17,7 +16,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class UserCrudUseCasesTest {
 
     private final InMemoryUserRepository users = new InMemoryUserRepository();
-    private final InMemoryRefreshTokenStore refreshTokens = new InMemoryRefreshTokenStore();
 
     private User saved(String email, int second) {
         var u = User.register(new Email(email), "Ana", new PasswordHash("h"), Instant.parse("2026-01-01T00:00:00Z").plusSeconds(second));
@@ -53,25 +51,5 @@ class UserCrudUseCasesTest {
         var u = saved("a@x.com", 1);
         assertThatThrownBy(() -> useCase.update(new UpdateUserCommand(u.id(), " ")))
                 .isInstanceOf(DomainValidationException.class);
-    }
-
-    @Test
-    void deleteDeactivatesAndKeepsRecord() {
-        var u = saved("a@x.com", 1);
-        var useCase = new DeleteUserUseCaseImpl(users, refreshTokens);
-
-        assertThat(useCase.delete(u.id())).isTrue();
-        assertThat(users.store.get(u.id()).isActive()).isFalse();
-        assertThat(useCase.delete(UserId.newId())).isFalse();
-    }
-
-    @Test
-    void deleteRevokesRefreshTokens() {
-        var u = saved("a@x.com", 1);
-        refreshTokens.save(new RefreshToken("h1", u.id().value(), Instant.MAX));
-
-        new DeleteUserUseCaseImpl(users, refreshTokens).delete(u.id());
-
-        assertThat(refreshTokens.store).isEmpty();
     }
 }

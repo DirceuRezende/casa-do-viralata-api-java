@@ -15,4 +15,16 @@ public record StorageProperties(
         boolean pathStyleAccess,
         Duration presignTtl,
         long maxFileSizeBytes) {
+
+    @Override
+    public String toString() {
+        return "StorageProperties[endpoint=" + endpoint
+                + ", region=" + region
+                + ", bucket=" + bucket
+                + ", accessKey=***, secretKey=***"
+                + ", publicBaseUrl=" + publicBaseUrl
+                + ", pathStyleAccess=" + pathStyleAccess
+                + ", presignTtl=" + presignTtl
+                + ", maxFileSizeBytes=" + maxFileSizeBytes + "]";
+    }
 }

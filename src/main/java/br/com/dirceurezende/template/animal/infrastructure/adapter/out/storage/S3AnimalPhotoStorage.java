@@ -46,12 +46,17 @@ class S3AnimalPhotoStorage implements AnimalPhotoStorage {
         if (ext == null) {
             throw new AnimalValidationException("Formato de imagem não suportado: " + contentType);
         }
+        if (contentLength <= 0 || contentLength > properties.maxFileSizeBytes()) {
+            throw new AnimalValidationException(
+                    "Tamanho do arquivo deve estar entre 1 byte e " + properties.maxFileSizeBytes() + " bytes");
+        }
         String objectKey = "animals/" + UUID.randomUUID() + "." + ext;
         try {
             var putRequest = PutObjectRequest.builder()
                     .bucket(properties.bucket())
                     .key(objectKey)
                     .contentType(contentType)
+                    .contentLength(contentLength)
                     .build();
             var presignRequest = PutObjectPresignRequest.builder()
                     .signatureDuration(properties.presignTtl())

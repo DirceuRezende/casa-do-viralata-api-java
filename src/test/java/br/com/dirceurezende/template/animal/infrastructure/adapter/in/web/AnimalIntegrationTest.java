@@ -33,7 +33,7 @@ class AnimalIntegrationTest extends PostgresIntegrationTest {
 
     @Test
     void anonymousAndNonAdminCannotAccessBackofficeEndpoints() throws Exception {
-        var user = signup("user-animal@example.com");
+        var user = user("user-animal@example.com");
 
         mvc.perform(get("/api/admin/animals")).andExpect(status().isUnauthorized());
         mvc.perform(post("/api/admin/animals/photos/presign")

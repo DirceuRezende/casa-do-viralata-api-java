@@ -2,7 +2,6 @@ package br.com.dirceurezende.template.user.infrastructure.adapter.out.persistenc
 
 import br.com.dirceurezende.template.user.application.port.out.RefreshToken;
 import br.com.dirceurezende.template.user.application.port.out.RefreshTokenStore;
-import br.com.dirceurezende.template.user.domain.UserId;
 import org.springframework.stereotype.Component;
 
 import java.util.Optional;
@@ -30,10 +29,5 @@ class RefreshTokenPersistenceAdapter implements RefreshTokenStore {
     @Override
     public void delete(String tokenHash) {
         jpa.deleteById(tokenHash);
-    }
-
-    @Override
-    public void deleteAllByUser(UserId userId) {
-        jpa.deleteAllByUserId(userId.value());
     }
 }

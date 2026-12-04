@@ -3,7 +3,9 @@ package br.com.dirceurezende.template.user.application.usecase;
 import br.com.dirceurezende.template.user.application.port.in.LoginCommand;
 import br.com.dirceurezende.template.user.application.port.out.AccessToken;
 import br.com.dirceurezende.template.user.application.port.out.AccessTokenIssuer;
+import br.com.dirceurezende.template.user.application.port.out.PasswordHasher;
 import br.com.dirceurezende.template.user.domain.Email;
+import br.com.dirceurezende.template.user.domain.PasswordHash;
 import br.com.dirceurezende.template.user.domain.User;
 import org.junit.jupiter.api.Test;
 
@@ -21,7 +23,7 @@ class AuthUseCasesTest {
 
     private final InMemoryUserRepository users = new InMemoryUserRepository();
     private final InMemoryRefreshTokenStore store = new InMemoryRefreshTokenStore();
-    private final RegisterUserUseCaseImplTest.FakeHasher hasher = new RegisterUserUseCaseImplTest.FakeHasher();
+    private final FakeHasher hasher = new FakeHasher();
     private final AccessTokenIssuer issuer = user -> new AccessToken("access-" + user.id(), 900);
 
     private Clock at(Instant instant) { return Clock.fixed(instant, ZoneOffset.UTC); }
@@ -102,7 +104,29 @@ class AuthUseCasesTest {
     }
 
     @Test
+    void loginRunsPasswordCheckEvenForUnknownMalformedOrInactiveUsers() {
+        var inactive = user(false);
+        var useCase = login(T0);
+
+        int before = hasher.matchesCount;
+        assertThat(useCase.login(new LoginCommand("nobody@x.com", "secret123"))).isEmpty();
+        assertThat(useCase.login(new LoginCommand("not-an-email", "secret123"))).isEmpty();
+        assertThat(useCase.login(new LoginCommand(inactive.email().value(), "secret123"))).isEmpty();
+        assertThat(hasher.matchesCount - before).isEqualTo(3);
+    }
+
+    @Test
     void loginCommandToStringDoesNotLeakPassword() {
         assertThat(new LoginCommand("a@b.com", "secret123").toString()).doesNotContain("secret123");
+    }
+
+    private static final class FakeHasher implements PasswordHasher {
+        int matchesCount;
+
+        @Override public PasswordHash hash(String raw) { return new PasswordHash("hashed:" + raw); }
+        @Override public boolean matches(String raw, PasswordHash hash) {
+            matchesCount++;
+            return hash.value().equals("hashed:" + raw);
+        }
     }
 }

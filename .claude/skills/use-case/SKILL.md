@@ -5,14 +5,14 @@ description: Receita para criar um caso de uso neste projeto hexagonal, com port
 
 # Criar um caso de uso
 
-Modelos vivos para copiar: `DeleteUserUseCaseImpl` (escrita, retorna boolean), `GetUserUseCaseImpl` (leitura, Optional) e `RegisterUserUseCaseImpl` (resultado sealed).
+Modelos vivos para copiar: `UpdateUserUseCaseImpl` (escrita, retorna Optional), `GetUserUseCaseImpl` (leitura, Optional) e `LoginUseCaseImpl` (fluxo com múltiplas portas).
 
 ## Passos
 
 1. **Porta de entrada:** `application/port/in/<Verbo><Substantivo>UseCase`, uma interface `@FunctionalInterface` com um método só.
    - Entrada: um record `...Command` quando houver mais de um campo. Mascare segredos no `toString()`.
-   - Saída: nunca o agregado. Use um `...View` (ex.: `UserView.from(user)`), `Optional` (não encontrado), `boolean` (achou ou não) ou um sealed `...Result`, quando o resultado de negócio é esperado e não é erro (ex.: `RegisterUserResult.EmailAlreadyTaken`).
-2. **Porta de saída** (se o caso de uso precisa de algo de fora): uma interface em `application/port/out/` que fala em tipos de domínio (`UserId`, `Email`). A implementação vem por adapter; veja as skills `persistence` e `messaging`.
+   - Saída: nunca o agregado. Use um `...View` (ex.: `UserView.from(user)`), `Optional` (não encontrado), `boolean` (achou ou não) ou um sealed `...Result`, quando o resultado de negócio é esperado e não é erro.
+2. **Porta de saída** (se o caso de uso precisa de algo de fora): uma interface em `application/port/out/` que fala em tipos de domínio (`UserId`, `Email`). A implementação vem por adapter; veja a skill `persistence`.
 3. **Implementação:** `application/usecase/<Nome>UseCaseImpl`, uma classe `public` com dependências pelo construtor e **nenhuma anotação**. Tempo vem de um `Clock` injetado, nunca de `Instant.now()`.
    - Invariantes ficam no domínio (no agregado ou nos value objects).
    - Política que precisa da entrada crua fica no caso de uso (ex.: o tamanho mínimo da senha antes do hash).
@@ -20,7 +20,7 @@ Modelos vivos para copiar: `DeleteUserUseCaseImpl` (escrita, retorna boolean), `
 4. **Bean:** em `infrastructure/config/UserBeansConfig`, instancie a implementação e devolva uma lambda da porta envolvida na transação:
    - escrita: `new TransactionTemplate(txManager)`;
    - leitura: `readOnly(txManager)`;
-   - sem banco: devolva a implementação direto (ex.: `sendWelcomeUseCase`).
+   - sem banco: devolva a implementação direto.
 5. **Teste unitário** em `src/test/.../application/usecase/`, sem Spring e sem Mockito:
    - use os fakes `InMemoryUserRepository` e `InMemoryRefreshTokenStore`, ou uma lambda / `list::add` para portas pequenas;
    - use `Clock.fixed(...)`;

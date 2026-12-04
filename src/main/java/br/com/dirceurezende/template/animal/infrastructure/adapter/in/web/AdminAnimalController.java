@@ -14,6 +14,7 @@ import br.com.dirceurezende.template.animal.domain.AnimalStatus;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Size;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -69,7 +70,7 @@ class AdminAnimalController {
             @RequestParam(required = false) String ageGroup,
             @RequestParam(required = false) String sex,
             @RequestParam(required = false) Boolean featured,
-            @RequestParam(required = false) String q,
+            @RequestParam(required = false) @Size(max = 120) String q,
             @RequestParam(defaultValue = "0") @Min(0) int page,
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int pageSize) {
         var filter = AnimalFilterParser.parse(

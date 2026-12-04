@@ -20,7 +20,6 @@ O endpoint só traduz HTTP para uma porta de entrada. O caso de uso vem antes (s
    | criar | `201` + `Location` (`ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}")`) |
    | ler ou atualizar (`Optional`) | `200` / `404` |
    | remover (`boolean`) | `204` / `404` |
-   | assíncrono (outbox/Kafka) | `202` / `404` |
    | resultado de negócio esperado | `switch` exaustivo no sealed `...Result`, com `ProblemDetail` (ex.: `409`) |
    | entrada inválida | `400` automático (Bean Validation, `DomainValidationException`, `UserId.of` malformado) |
 4. **Acesso:** toda rota exige JWT por padrão.
@@ -28,7 +27,7 @@ O endpoint só traduz HTTP para uma porta de entrada. O caso de uso vem antes (s
    - Só admin: `@PreAuthorize("hasRole('ADMIN')")`.
    - Rota pública: acrescente o método e o path no `permitAll()` do `SecurityConfig`.
 5. **Testes de integração**, que estendem `PostgresIntegrationTest` (Postgres real e rollback por teste):
-   - **Acesso**, em `SecurityTest`, com os helpers `signup`, `admin` e `bearer()`: anônimo recebe `401`, outro usuário `403`, o próprio e o admin o sucesso, e id inexistente `404`.
+   - **Acesso**, em `SecurityTest`, com os helpers `user`, `admin` e `bearer()`: anônimo recebe `401`, outro usuário `403`, o próprio e o admin o sucesso, e id inexistente `404`.
    - **Comportamento**, em `<Recurso>ControllerTest` com `@WithMockUser(roles = "ADMIN")`: payload, status, validação e o que o JSON **não** pode conter.
 6. **README:** adicione a linha nas tabelas "Endpoints" e "Segurança".
 

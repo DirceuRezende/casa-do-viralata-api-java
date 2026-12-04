@@ -7,6 +7,7 @@ import br.com.dirceurezende.template.user.application.port.in.RefreshTokenUseCas
 import br.com.dirceurezende.template.user.application.port.in.TokenPair;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
@@ -21,14 +22,14 @@ import java.util.Optional;
 @RequestMapping("/api/auth")
 class AuthController {
 
-    record LoginRequest(@NotBlank String email, @NotBlank String password) {
+    record LoginRequest(@NotBlank @Size(max = 320) String email, @NotBlank @Size(max = 1024) String password) {
         @Override
         public String toString() {
             return "LoginRequest[email=" + email + ", password=***]";
         }
     }
 
-    record RefreshRequest(@NotBlank String refreshToken) {
+    record RefreshRequest(@NotBlank @Size(max = 1024) String refreshToken) {
         @Override
         public String toString() {
             return "RefreshRequest[refreshToken=***]";

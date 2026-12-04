@@ -24,7 +24,7 @@ O schema é do **Flyway**. O Hibernate roda com `ddl-auto: validate` e derruba o
    - Construtor `protected` sem argumentos (exigido pelo JPA) e um construtor com todos os campos.
    - Getters package-private. Em vez de setters, métodos com intenção (ex.: `markPublished`).
    - O id vem do domínio (`UserId.newId()`), nunca de sequence.
-3. **Repositório:** a interface package-private `SpringData<Nome>Repository extends JpaRepository<...>`. Escrita em lote usa `@Modifying` + `@Query`; consulta específica do Postgres usa `nativeQuery = true` (ex.: o `FOR UPDATE SKIP LOCKED` do `SpringDataOutboxRepository`).
+3. **Repositório:** a interface package-private `SpringData<Nome>Repository extends JpaRepository<...>`. Escrita em lote usa `@Modifying` + `@Query`; consulta específica do Postgres usa `nativeQuery = true`.
 4. **Adapter:** uma classe `@Component` package-private que implementa a porta de `application/port/out/`.
    - Converte entidade ↔ domínio: num `...JpaMapper` quando houver agregado, inline quando for um record simples.
    - Reconstrói o agregado com `User.rehydrate(...)`, nunca com `register` (que geraria um id novo).

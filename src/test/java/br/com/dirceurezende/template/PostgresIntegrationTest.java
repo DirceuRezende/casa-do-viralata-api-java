@@ -38,12 +38,23 @@ public abstract class PostgresIntegrationTest {
     @Autowired UserRepository users;
     @Autowired PasswordHasher hasher;
 
-    /** Cadastro público + login. */
-    protected Session signup(String email) throws Exception {
-        var location = mvc.perform(post("/api/users").contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"name\":\"Ana\",\"email\":\"%s\",\"password\":\"%s\"}".formatted(email, PASSWORD)))
-                .andExpect(status().isCreated()).andReturn().getResponse().getHeader("Location");
-        return login(email, location.substring(location.lastIndexOf('/') + 1));
+    /** Cria um usuário padrão direto no repositório e retorna o id. */
+    protected String persistUser(String email) {
+        var user = User.register(new Email(email), "Ana", hasher.hash(PASSWORD), Instant.now());
+        users.save(user);
+        return user.id().toString();
+    }
+
+    /** Usuário comum criado direto no repositório + login. */
+    protected Session user(String email) throws Exception {
+        var id = persistUser(email);
+        return login(email, id);
+    }
+
+    protected void deactivateUser(String email) {
+        var user = users.findByEmail(new Email(email)).orElseThrow();
+        user.deactivate();
+        users.save(user);
     }
 
     /** ADMIN criado direto no repositório (não existe rota para isso). */
